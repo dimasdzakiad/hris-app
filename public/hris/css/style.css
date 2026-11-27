@@ -211,3 +211,90 @@ tbody tr:hover { background: var(--bg); }
 .announce li { padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
 .announce li:last-child { border-bottom: none; }
 .announce small { display: block; color: var(--muted); }
+
+/* ===== 11. TOOLBAR & TABEL KARYAWAN ===== */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+select,
+.field input {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.92rem;
+    font-family: inherit;
+}
+select:focus,
+.field input:focus { outline: 2px solid var(--primary); }
+.result-count { margin-left: auto; color: var(--muted); font-size: 0.88rem; }
+
+.table-wrap { overflow-x: auto; }
+.person { display: flex; align-items: center; gap: 0.7rem; }
+.person small { display: block; color: var(--muted); font-size: 0.78rem; }
+.avatar.sm { width: 34px; height: 34px; font-size: 0.78rem; flex-shrink: 0; }
+
+.btn-icon {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+    cursor: pointer;
+    margin-right: 0.2rem;
+}
+.btn-icon:hover { background: var(--primary-soft); }
+
+.empty { text-align: center; color: var(--muted); padding: 2rem 0; }
+.empty[hidden] { display: none; }
+
+/* ===== 12. MODAL (jendela popup) ===== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 50;
+}
+.modal[hidden] { display: none; }
+.modal-box {
+    background: var(--card);
+    border-radius: 16px;
+    width: min(520px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+
+/* ===== 13. FORM ===== */
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; flex: 1; }
+.field label { font-size: 0.85rem; font-weight: 600; }
+.field select { width: 100%; }
+.field-row { display: flex; gap: 0.8rem; }
+.form-error {
+    background: #fee2e2;
+    color: var(--danger);
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 0.8rem;
+}
+.form-error[hidden] { display: none; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.btn-secondary {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 0.65rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-secondary:hover { background: var(--bg); }
