@@ -1,5 +1,4 @@
 // ===== 1. PENGATURAN & KEADAAN =====
-const API = '/api';
 
 const state = { q: '', department_id: '', status: '', page: 1 };
 
@@ -8,6 +7,9 @@ let pagination = null;  // info halaman dari API
 
 const statusClass = { Aktif: 'success', Cuti: 'warning', Nonaktif: 'danger' };
 const $ = (selector) => document.querySelector(selector);
+// Hanya Admin HR yang boleh menambah/mengubah/menghapus
+const canEdit = Auth.user()?.role === 'admin_hr';
+if (!canEdit) $('#btn-add').hidden = true;
 
 // ===== 2. FUNGSI BANTU =====
 function initials(name) {
@@ -28,59 +30,7 @@ function escapeHtml(text = '') {
 }
 
 // ===== 3. PEMANGGIL API =====
-async function request(path, options = {}) {
-    const res = await fetch(API + path, {
-        ...options,
-        headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
-    });
-
-    if (res.status === 204) return null; // berhasil, tanpa isi (DELETE)
-
-    const body = await res.json().catch(() => null);
-
-    if (!res.ok) {
-        const error = new Error(body?.message ?? `Permintaan gagal (${res.status})`);
-        error.status = res.status;
-        error.errors = body?.errors ?? null;
-        throw error;
-    }
-
-    return body;
-}
-
-async function loadDepartments() {
-    const departments = await request('/departments');
-    const options = departments
-        .map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`)
-        .join('');
-
-    $('#filter-department').insertAdjacentHTML('beforeend', options);
-    $('#emp-department').insertAdjacentHTML('beforeend', options);
-}
-
-async function loadEmployees() {
-    $('#result-count').textContent = 'Memuat data...';
-
-    const params = new URLSearchParams({ page: state.page });
-    if (state.q) params.set('q', state.q);
-    if (state.department_id) params.set('department_id', state.department_id);
-    if (state.status) params.set('status', state.status);
-
-    try {
-        const result = await request(`/employees?${params}`);
-        employees = result.data;
-        pagination = result.meta;
-        render();
-    } catch (err) {
-        console.error(err);
-        $('#employee-body').innerHTML = '';
-        $('#result-count').textContent = 'Gagal memuat data.';
-    }
-}
+const request = (path, options) => Auth.request(path, options);
 
 // ===== 4. TAMPILKAN TABEL =====
 function rowTemplate(e) {
@@ -101,8 +51,10 @@ function rowTemplate(e) {
             <td>${formatDate(e.join_date)}</td>
             <td><span class="badge ${statusClass[e.status] ?? ''}">${escapeHtml(e.status)}</span></td>
             <td>
-                <button class="btn-icon" data-action="edit" data-id="${e.id}" title="Ubah">✏️</button>
-                <button class="btn-icon" data-action="delete" data-id="${e.id}" title="Hapus">🗑️</button>
+                ${canEdit ? `
+                    <button class="btn-icon" data-action="edit" data-id="${e.id}" title="Ubah">✏️</button>
+                    <button class="btn-icon" data-action="delete" data-id="${e.id}" title="Hapus">🗑️</button>
+                ` : '<small>Hanya lihat</small>'}
             </td>
         </tr>`;
 }
@@ -270,6 +222,9 @@ $('#employee-body').addEventListener('click', async (e) => {
 
 // ===== 8. MULAI =====
 (async function init() {
+    const me = await Auth.ready;
+    if (!me) return; // belum login: sudah diarahkan ke halaman login
+
     try {
         await loadDepartments();
     } catch (err) {
