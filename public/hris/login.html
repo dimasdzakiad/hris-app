@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Masuk · HRIS Nusantara</title>
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modern.css">
+</head>
+<body class="login-page" data-public>
+
+    <main class="login-card">
+        <div class="login-brand">👥 HRIS <span>Nusantara</span></div>
+        <h1>Masuk ke akun Anda</h1>
+        <p class="login-sub">Gunakan email dan password dari HR.</p>
+
+        <form id="login-form" novalidate>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" autocomplete="username" placeholder="nama@nusantara.com">
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" autocomplete="current-password">
+            </div>
+
+            <p class="form-error" id="login-error" hidden></p>
+
+            <button type="submit" class="btn-primary btn-block" id="btn-login">Masuk</button>
+        </form>
+
+        <div class="demo-box">
+            Akun demo (password: <strong>password</strong>), klik untuk mengisi:
+            <button type="button" data-email="siti@nusantara.com">Admin HR · siti@nusantara.com</button>
+            <button type="button" data-email="andi@nusantara.com">Manager · andi@nusantara.com</button>
+            <button type="button" data-email="budi@nusantara.com">Karyawan · budi@nusantara.com</button>
+        </div>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
