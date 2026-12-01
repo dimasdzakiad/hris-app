@@ -1,77 +1,88 @@
-// ===== 1. DATA PALSU (nanti diganti data dari API) =====
-const employees = [
-    { id: 1, name: 'Budi Santoso', email: 'budi@nusantara.com', department: 'IT', position: 'Backend Developer', status: 'Aktif', joinDate: '2023-02-15' },
-    { id: 2, name: 'Siti Aminah', email: 'siti@nusantara.com', department: 'HR', position: 'HR Manager', status: 'Aktif', joinDate: '2021-07-01' },
-    { id: 3, name: 'Rizky Pratama', email: 'rizky@nusantara.com', department: 'IT', position: 'Frontend Developer', status: 'Cuti', joinDate: '2024-01-10' },
-    { id: 4, name: 'Dewi Lestari', email: 'dewi@nusantara.com', department: 'Keuangan', position: 'Akuntan', status: 'Aktif', joinDate: '2022-05-20' },
-    { id: 5, name: 'Andi Wijaya', email: 'andi@nusantara.com', department: 'Operasional', position: 'Supervisor', status: 'Aktif', joinDate: '2020-11-03' },
-    { id: 6, name: 'Rina Marlina', email: 'rina@nusantara.com', department: 'Keuangan', position: 'Staf Keuangan', status: 'Nonaktif', joinDate: '2019-09-12' },
-    { id: 7, name: 'Fajar Nugroho', email: 'fajar@nusantara.com', department: 'IT', position: 'DevOps Engineer', status: 'Aktif', joinDate: '2023-08-28' },
-    { id: 8, name: 'Maya Anggraini', email: 'maya@nusantara.com', department: 'Operasional', position: 'Staf Gudang', status: 'Aktif', joinDate: '2024-03-04' },
-];
+// ===== 1. PENGATURAN & KEADAAN =====
+const API = '/api';
 
-let nextId = 9;
+const state = { q: '', department_id: '', status: '', page: 1 };
 
-// Menyimpan pilihan filter yang sedang aktif
-const state = { q: '', department: '', status: '' };
+let employees = [];     // data halaman yang sedang tampil
+let pagination = null;  // info halaman dari API
 
-// Kelas warna untuk tiap status
 const statusClass = { Aktif: 'success', Cuti: 'warning', Nonaktif: 'danger' };
-
-// ===== 2. FUNGSI BANTU =====
-
-// Ambil elemen HTML berdasarkan id
 const $ = (selector) => document.querySelector(selector);
 
-// "Budi Santoso" -> "BS"
+// ===== 2. FUNGSI BANTU =====
 function initials(name) {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word[0].toUpperCase())
-        .join('');
+    return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 }
 
-// "2023-02-15" -> "15 Feb 2023"
 function formatDate(iso) {
     if (!iso) return '-';
     return new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    }).format(new Date(iso));
+        day: 'numeric', month: 'short', year: 'numeric',
+    }).format(new Date(iso + 'T00:00:00'));
 }
 
-// 1 -> "EMP-0001"
-function makeNip(id) {
-    return 'EMP-' + String(id).padStart(4, '0');
-}
-
-// Mengubah karakter berbahaya menjadi aman sebelum dimasukkan ke HTML
 function escapeHtml(text = '') {
     return String(text).replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
 }
 
-// ===== 3. FILTER & TAMPILKAN TABEL =====
-
-function getFiltered() {
-    const q = state.q.toLowerCase();
-
-    return employees.filter((e) => {
-        const matchSearch =
-            e.name.toLowerCase().includes(q) ||
-            e.email.toLowerCase().includes(q) ||
-            e.position.toLowerCase().includes(q);
-        const matchDepartment = !state.department || e.department === state.department;
-        const matchStatus = !state.status || e.status === state.status;
-
-        return matchSearch && matchDepartment && matchStatus;
+// ===== 3. PEMANGGIL API =====
+async function request(path, options = {}) {
+    const res = await fetch(API + path, {
+        ...options,
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            ...options.headers,
+        },
     });
+
+    if (res.status === 204) return null; // berhasil, tanpa isi (DELETE)
+
+    const body = await res.json().catch(() => null);
+
+    if (!res.ok) {
+        const error = new Error(body?.message ?? `Permintaan gagal (${res.status})`);
+        error.status = res.status;
+        error.errors = body?.errors ?? null;
+        throw error;
+    }
+
+    return body;
 }
 
+async function loadDepartments() {
+    const departments = await request('/departments');
+    const options = departments
+        .map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`)
+        .join('');
+
+    $('#filter-department').insertAdjacentHTML('beforeend', options);
+    $('#emp-department').insertAdjacentHTML('beforeend', options);
+}
+
+async function loadEmployees() {
+    $('#result-count').textContent = 'Memuat data...';
+
+    const params = new URLSearchParams({ page: state.page });
+    if (state.q) params.set('q', state.q);
+    if (state.department_id) params.set('department_id', state.department_id);
+    if (state.status) params.set('status', state.status);
+
+    try {
+        const result = await request(`/employees?${params}`);
+        employees = result.data;
+        pagination = result.meta;
+        render();
+    } catch (err) {
+        console.error(err);
+        $('#employee-body').innerHTML = '';
+        $('#result-count').textContent = 'Gagal memuat data.';
+    }
+}
+
+// ===== 4. TAMPILKAN TABEL =====
 function rowTemplate(e) {
     return `
         <tr>
@@ -84,10 +95,10 @@ function rowTemplate(e) {
                     </div>
                 </div>
             </td>
-            <td>${makeNip(e.id)}</td>
-            <td>${escapeHtml(e.department)}</td>
+            <td>${escapeHtml(e.nip)}</td>
+            <td>${escapeHtml(e.department?.name ?? '-')}</td>
             <td>${escapeHtml(e.position)}</td>
-            <td>${formatDate(e.joinDate)}</td>
+            <td>${formatDate(e.join_date)}</td>
             <td><span class="badge ${statusClass[e.status] ?? ''}">${escapeHtml(e.status)}</span></td>
             <td>
                 <button class="btn-icon" data-action="edit" data-id="${e.id}" title="Ubah">✏️</button>
@@ -97,37 +108,52 @@ function rowTemplate(e) {
 }
 
 function render() {
-    const list = getFiltered();
+    $('#employee-body').innerHTML = employees.map(rowTemplate).join('');
+    $('#empty-state').hidden = employees.length > 0;
 
-    $('#employee-body').innerHTML = list.map(rowTemplate).join('');
-    $('#result-count').textContent = `${list.length} dari ${employees.length} karyawan`;
-    $('#empty-state').hidden = list.length > 0;
+    const { current_page, last_page, from, to, total } = pagination;
+    $('#result-count').textContent = total
+        ? `Menampilkan ${from}–${to} dari ${total} karyawan`
+        : '0 karyawan';
+    $('#page-info').textContent = `Halaman ${current_page} dari ${last_page}`;
+    $('#btn-prev').disabled = current_page <= 1;
+    $('#btn-next').disabled = current_page >= last_page;
 }
 
-// ===== 4. PENCARIAN & FILTER =====
-
-// Pencarian: tunggu 250 ms setelah berhenti mengetik
+// ===== 5. PENCARIAN, FILTER, HALAMAN =====
 let searchTimer;
 $('#search').addEventListener('input', (e) => {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
         state.q = e.target.value.trim();
-        render();
-    }, 250);
+        state.page = 1;
+        loadEmployees();
+    }, 300);
 });
 
 $('#filter-department').addEventListener('change', (e) => {
-    state.department = e.target.value;
-    render();
+    state.department_id = e.target.value;
+    state.page = 1;
+    loadEmployees();
 });
 
 $('#filter-status').addEventListener('change', (e) => {
     state.status = e.target.value;
-    render();
+    state.page = 1;
+    loadEmployees();
 });
 
-// ===== 5. MODAL & FORM =====
+$('#btn-prev').addEventListener('click', () => {
+    state.page--;
+    loadEmployees();
+});
 
+$('#btn-next').addEventListener('click', () => {
+    state.page++;
+    loadEmployees();
+});
+
+// ===== 6. MODAL & FORM =====
 const modal = $('#modal');
 const form = $('#employee-form');
 
@@ -136,17 +162,15 @@ function openModal(employee = null) {
     $('#form-error').hidden = true;
 
     if (employee) {
-        // Mode UBAH: isi form dengan data lama
         $('#modal-title').textContent = 'Ubah Karyawan';
         $('#emp-id').value = employee.id;
         $('#emp-name').value = employee.name;
         $('#emp-email').value = employee.email;
-        $('#emp-department').value = employee.department;
+        $('#emp-department').value = employee.department?.id ?? '';
         $('#emp-status').value = employee.status;
         $('#emp-position').value = employee.position;
-        $('#emp-join').value = employee.joinDate;
+        $('#emp-join').value = employee.join_date;
     } else {
-        // Mode TAMBAH: form kosong
         $('#modal-title').textContent = 'Tambah Karyawan';
         $('#emp-id').value = '';
         $('#emp-join').value = new Date().toISOString().slice(0, 10);
@@ -166,62 +190,58 @@ function showError(message) {
     box.hidden = false;
 }
 
-form.addEventListener('submit', (e) => {
-    e.preventDefault(); // cegah halaman memuat ulang
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
     const id = $('#emp-id').value;
-    const data = {
+    const payload = {
         name: $('#emp-name').value.trim(),
         email: $('#emp-email').value.trim(),
-        department: $('#emp-department').value,
+        department_id: Number($('#emp-department').value) || null,
         status: $('#emp-status').value,
         position: $('#emp-position').value.trim(),
-        joinDate: $('#emp-join').value,
+        join_date: $('#emp-join').value,
     };
 
-    // Validasi
-    if (!data.name) return showError('Nama wajib diisi.');
-    if (!/^\S+@\S+\.\S+$/.test(data.email)) return showError('Format email tidak valid.');
-    if (!data.department) return showError('Pilih departemen.');
-    if (!data.position) return showError('Jabatan wajib diisi.');
-    if (!data.joinDate) return showError('Tanggal bergabung wajib diisi.');
+    const saveBtn = $('#btn-save');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Menyimpan...';
 
-    const duplicate = employees.some(
-        (emp) => emp.email.toLowerCase() === data.email.toLowerCase() && String(emp.id) !== id
-    );
-    if (duplicate) return showError('Email sudah dipakai karyawan lain.');
-
-    if (id) {
-        // UBAH
-        const target = employees.find((emp) => String(emp.id) === id);
-        Object.assign(target, data);
-    } else {
-        // TAMBAH
-        employees.unshift({ id: nextId++, ...data });
+    try {
+        if (id) {
+            await request(`/employees/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+        } else {
+            await request('/employees', { method: 'POST', body: JSON.stringify(payload) });
+            state.page = 1; // karyawan baru tampil di halaman pertama
+        }
+        closeModal();
+        await loadEmployees();
+    } catch (err) {
+        // Error 422: gabungkan semua pesan validasi dari server
+        const message = err.errors
+            ? Object.values(err.errors).flat().join(' ')
+            : err.message;
+        showError(message);
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Simpan';
     }
-
-    closeModal();
-    render();
 });
 
 $('#btn-add').addEventListener('click', () => openModal());
 $('#modal-close').addEventListener('click', closeModal);
 $('#modal-cancel').addEventListener('click', closeModal);
 
-// Klik area gelap di luar kotak = tutup
 modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
 });
 
-// Tekan Esc = tutup
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !modal.hidden) closeModal();
 });
 
-// ===== 6. TOMBOL UBAH & HAPUS =====
-
-// Satu pendengar untuk SEMUA tombol di tabel (event delegation)
-$('#employee-body').addEventListener('click', (e) => {
+// ===== 7. TOMBOL UBAH & HAPUS =====
+$('#employee-body').addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
 
@@ -231,16 +251,29 @@ $('#employee-body').addEventListener('click', (e) => {
 
     if (btn.dataset.action === 'edit') {
         openModal(employee);
+        return;
     }
 
     if (btn.dataset.action === 'delete') {
-        if (confirm(`Hapus karyawan "${employee.name}"?`)) {
-            employees.splice(employees.indexOf(employee), 1);
-            render();
+        if (!confirm(`Hapus karyawan "${employee.name}"?`)) return;
+
+        try {
+            await request(`/employees/${id}`, { method: 'DELETE' });
+            // Jika yang dihapus satu-satunya baris di halaman ini, mundur satu halaman
+            if (employees.length === 1 && state.page > 1) state.page--;
+            await loadEmployees();
+        } catch (err) {
+            alert('Gagal menghapus: ' + err.message);
         }
     }
 });
 
-// ===== 7. MULAI =====
-render();
-
+// ===== 8. MULAI =====
+(async function init() {
+    try {
+        await loadDepartments();
+    } catch (err) {
+        console.error(err);
+    }
+    await loadEmployees();
+})();

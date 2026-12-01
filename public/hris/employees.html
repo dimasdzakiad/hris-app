@@ -53,10 +53,6 @@
                 <div class="toolbar">
                     <select id="filter-department">
                         <option value="">Semua Departemen</option>
-                        <option>IT</option>
-                        <option>Operasional</option>
-                        <option>Keuangan</option>
-                        <option>HR</option>
                     </select>
                     <select id="filter-status">
                         <option value="">Semua Status</option>
@@ -85,6 +81,11 @@
                 </div>
 
                 <p class="empty" id="empty-state" hidden>Karyawan tidak ditemukan.</p>
+                <div class="pagination">
+                    <button class="btn-secondary" id="btn-prev">← Sebelumnya</button>
+                    <span id="page-info"></span>
+                    <button class="btn-secondary" id="btn-next">Berikutnya →</button>
+                </div>
             </div>
         </main>
     </div>
@@ -113,10 +114,6 @@
                         <label for="emp-department">Departemen</label>
                         <select id="emp-department">
                             <option value="">Pilih...</option>
-                            <option>IT</option>
-                            <option>Operasional</option>
-                            <option>Keuangan</option>
-                            <option>HR</option>
                         </select>
                     </div>
                     <div class="field">
@@ -141,7 +138,7 @@
 
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" id="modal-cancel">Batal</button>
-                    <button type="submit" class="btn-primary">Simpan</button>
+                    <button type="submit" class="btn-primary" id="btn-save">Simpan</button>
                 </div>
             </form>
         </div>

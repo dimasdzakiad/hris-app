@@ -298,3 +298,17 @@ select:focus,
     cursor: pointer;
 }
 .btn-secondary:hover { background: var(--bg); }
+
+/* ===== 14. PAGINATION & TOMBOL NONAKTIF ===== */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+.btn-primary:disabled,
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
