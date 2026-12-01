@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             DepartmentSeeder::class,
             EmployeeSeeder::class,
             UserSeeder::class,
+            AttendanceSeeder::class,
         ]);
     }
 }

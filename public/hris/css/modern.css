@@ -232,3 +232,57 @@ select:focus,
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
 }
+
+/* ===== 7. ABSENSI ===== */
+.clock-card {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.6rem;
+    color: #fff;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    box-shadow: var(--shadow-md);
+}
+.clock-date { opacity: 0.85; font-size: 0.9rem; }
+.clock-time {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.clock-status { margin-top: 0.4rem; opacity: 0.9; font-size: 0.9rem; }
+.clock-boxes { display: flex; gap: 0.8rem; }
+.clock-box {
+    flex: 1;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+}
+.clock-box small { display: block; opacity: 0.8; font-size: 0.75rem; }
+.clock-box strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+
+.btn-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.95rem 1.6rem;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: #4338ca;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+.btn-clock.out { background: #fee2e2; color: #b91c1c; }
+.btn-clock:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* Satu aturan darurat; seluruh tampilan HP kita kerjakan di tahap responsif */
+@media (max-width: 860px) {
+    .clock-card { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Absensi · HRIS Nusantara</title>
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modern.css">
+</head>
+<body data-page="attendance">
+
+    <main class="content">
+        <div class="page-head">
+            <div>
+                <h1>Absensi</h1>
+                <p id="page-sub">Catatan kehadiran</p>
+            </div>
+        </div>
+
+        <!-- Kartu clock in/out: tampil jika akun terhubung ke data karyawan -->
+        <section class="clock-card" id="clock-card" hidden>
+            <div>
+                <p class="clock-date" id="clock-date">&nbsp;</p>
+                <h2 class="clock-time" id="clock-time">--:--:--</h2>
+                <p class="clock-status" id="clock-status"></p>
+            </div>
+            <div class="clock-boxes">
+                <div class="clock-box"><small>Jam masuk</small><strong id="box-in">--:--</strong></div>
+                <div class="clock-box"><small>Jam pulang</small><strong id="box-out">--:--</strong></div>
+            </div>
+            <button type="button" class="btn-clock" id="btn-clock"></button>
+        </section>
+
+        <section class="stats">
+            <article class="stat-card">
+                <div class="stat-icon green" data-icon="check"></div>
+                <div>
+                    <p class="stat-label">Total Kehadiran</p>
+                    <h3 class="stat-value" id="sum-total">–</h3>
+                    <small class="stat-note">pada bulan terpilih</small>
+                </div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon orange" data-icon="clock"></div>
+                <div>
+                    <p class="stat-label">Terlambat</p>
+                    <h3 class="stat-value" id="sum-late">–</h3>
+                    <small class="stat-note">masuk setelah jam 09.00</small>
+                </div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-icon blue" data-icon="clock"></div>
+                <div>
+                    <p class="stat-label">Rata-rata Jam Kerja</p>
+                    <h3 class="stat-value" id="sum-avg">–</h3>
+                    <small class="stat-note">per hari kerja</small>
+                </div>
+            </article>
+        </section>
+
+        <div class="panel">
+            <div class="toolbar">
+                <select id="filter-month" aria-label="Pilih bulan"></select>
+                <select id="filter-employee" data-roles="admin_hr,manager" aria-label="Pilih karyawan">
+                    <option value="">Semua Karyawan</option>
+                </select>
+                <p class="result-count" id="result-count"></p>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th data-roles="admin_hr,manager">Karyawan</th>
+                            <th>Masuk</th>
+                            <th>Pulang</th>
+                            <th>Durasi</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-body"></tbody>
+                </table>
+            </div>
+
+            <p class="empty" id="empty-state" hidden>Belum ada catatan absensi pada bulan ini.</p>
+
+            <div class="pagination">
+                <button class="btn-secondary" id="btn-prev">← Sebelumnya</button>
+                <span id="page-info"></span>
+                <button class="btn-secondary" id="btn-next">Berikutnya →</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/layout.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/attendance.js"></script>
+</body>
+</html>
